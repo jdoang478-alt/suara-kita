@@ -21,7 +21,8 @@ const API = process.env.GEMINI_URL || 'https://generativelanguage.googleapis.com
 const PORT = Number(process.env.PORT || 3000);
 const BATAS_PENGGUNA = Number(process.env.BATAS_PER_PENGGUNA || 15000);
 const BATAS_TOTAL = Number(process.env.BATAS_TOTAL || 100000);
-const HEADER_IP = (process.env.HEADER_IP || '').toLowerCase();
+// Di Vercel, x-real-ip diisi oleh Vercel sendiri
+const HEADER_IP = (process.env.HEADER_IP || (process.env.VERCEL ? 'x-real-ip' : '')).toLowerCase();
 const MAKS = 5000;
 
 // Hanya suara bawaan Google (bukan tiruan orang nyata).
@@ -176,13 +177,16 @@ const HALAMAN = {
 
 function kirim(res, status, tipe, isi, tambahan = {}) {
   res.writeHead(status, { 'content-type': tipe.startsWith('image/') || tipe.startsWith('audio/') ? tipe : `${tipe}; charset=utf-8`, 'x-content-type-options': 'nosniff', ...tambahan });
-  res.end(isi);
+  // Dikirim bertahap: Vercel membatasi 4,5 MB untuk jawaban yang dikirim sekaligus
+  for (let i = 0; i < isi.length; i += 65536) res.write(isi.slice(i, i + 65536));
+  res.end();
 }
 const json = (res, status, obj) => kirim(res, status, 'application/json', JSON.stringify(obj));
 const ipDari = (req) => (HEADER_IP && req.headers[HEADER_IP]) || req.socket.remoteAddress || '?';
 
 async function bacaJson(req) {
   if (!/^application\/json/.test(req.headers['content-type'] || '')) throw new Gagal(415, 'Format permintaan salah.');
+  if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) return req.body; // sudah dibaca Vercel
   const potongan = [];
   let n = 0;
   for await (const c of req) {
@@ -196,7 +200,7 @@ async function bacaJson(req) {
 
 const sibuk = new Set(); // satu pembuatan per pengunjung dalam satu waktu
 
-export const server = http.createServer(async (req, res) => {
+export async function handler(req, res) {
   const { pathname } = new URL(req.url, 'http://x');
   try {
     if (req.method === 'GET' && HALAMAN[pathname]) {
@@ -239,6 +243,8 @@ export const server = http.createServer(async (req, res) => {
     if (!(e instanceof Gagal)) console.error(e);
     if (!res.headersSent) json(res, e.status || 500, { pesan: e instanceof Gagal ? e.message : 'Terjadi kesalahan di server.' });
   }
-});
+}
 
-server.listen(PORT, () => console.log(`SuaraKita berjalan di http://localhost:${PORT}${KEY ? '' : '  (GEMINI_API_KEY belum diisi!)'}`));
+if (!process.env.VERCEL) {
+  http.createServer(handler).listen(PORT, () => console.log(`SuaraKita berjalan di http://localhost:${PORT}${KEY ? '' : '  (GEMINI_API_KEY belum diisi!)'}`));
+}

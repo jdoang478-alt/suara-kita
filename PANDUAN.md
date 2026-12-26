@@ -36,6 +36,16 @@ Di jatah gratis, naskah bisa dipakai Google untuk memperbaiki produknya, jadi ja
 
 Paket gratis Render akan "tidur" kalau lama tidak dipakai, jadi pembukaan pertama agak lambat.
 
+## Pasang online tanpa kartu (Vercel)
+1. Buka https://vercel.com/new dan masuk dengan GitHub.
+2. Pilih (Import) repository `suara-kita`.
+3. Di Environment Variables, tambahkan `GEMINI_API_KEY` = kunci Anda.
+4. Tekan Deploy.
+
+Paket Hobby Vercel hanya untuk pemakaian pribadi, bukan komersial.
+Satu kali pembuatan suara maksimal 5 menit; kalau gagal karena terlalu lama, pecah naskahnya.
+Di Vercel, hitungan batas harian bisa kembali nol sewaktu-waktu, jadi jangan diandalkan untuk menahan biaya.
+
 ## Pasang di layar utama HP
 - Android (Chrome): buka alamat website → menu titik tiga → "Tambahkan ke layar utama".
 - iPhone (Safari): tombol Bagikan → "Tambah ke Layar Utama".
