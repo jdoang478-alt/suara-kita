@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/ikon-192.png">
+<link rel="icon" href="/ikon-192.png">
+<title>SuaraKita — Teks ke Suara Indonesia</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>SuaraKita</h1>
+      <p>Ubah naskah jadi suara berbahasa Indonesia.</p>
+    </div>
+    <button type="button" id="tema" class="kecil" aria-label="Ganti mode terang atau gelap">Ganti tema</button>
+  </header>
+
+  <section class="kartu">
+    <label class="judul" for="naskah">1. Tempel naskah</label>
+    <textarea id="naskah" rows="10" maxlength="5000" placeholder="Tulis atau tempel naskah di sini…"></textarea>
+    <div class="alat"><button type="button" id="tempel" class="kecil">Tempel</button><button type="button" id="hapus" class="kecil">Hapus</button></div>
+    <div class="hitung"><span id="jumlah">0 / 5.000 karakter</span><span id="durasi">Perkiraan durasi: 0 detik</span></div>
+  </section>
+
+  <section class="kartu">
+    <span class="judul" id="judul-suara">2. Pilih suara</span>
+    <div id="daftar" class="daftar" role="radiogroup" aria-labelledby="judul-suara"></div>
+    <p class="catatan">Semua suara adalah suara buatan bawaan Google. Suara anak-anak belum tersedia.</p>
+  </section>
+
+  <p id="sisa" class="catatan tengah"></p>
+
+  <section id="hasil" class="kartu" hidden>
+    <span class="judul">3. Hasil</span>
+    <audio id="pemutar" controls></audio>
+    <div class="unduh">
+      <button type="button" id="bagikan" class="lebar" hidden>Bagikan (WhatsApp, CapCut, dll.)</button>
+      <button type="button" id="mp3">Unduh MP3</button>
+      <button type="button" id="wav">Unduh WAV</button>
+    </div>
+  </section>
+</main>
+<div class="bawah">
+  <div id="pesan" class="pesan" role="alert" hidden></div>
+  <button type="button" id="buat" class="utama">Buat Suara</button>
+</div>
+<audio id="pemutar-contoh"></audio>
+<script src="/lame.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
